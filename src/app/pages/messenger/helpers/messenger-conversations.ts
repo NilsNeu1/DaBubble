@@ -69,14 +69,28 @@ export class MessengerConversations {
         });
     }
 
-    /** Returns the selected chat with live channel header details. */
+    /** Returns the selected chat with current conversation details. */
     headerChat(): MessengerSelectedChat | null {
         const selected = this.selectedChat();
+        if (!selected) return null;
+        if (selected.type === 'direct-message') {
+            return this.refreshDirectChat(selected);
+        }
         const active = this.chatModel.activeChat();
-        if (selected?.type !== 'channel' || !active) return selected;
+        if (!active) return selected;
         return {
             ...selected, name: active.channelName, description: active.description,
             members: this.mapChannelMembers(active.members ?? [])
+        };
+    }
+
+    /** Refreshes the direct conversation partner's profile. */
+    private refreshDirectChat(chat: MessengerDirectChat): MessengerDirectChat {
+        const user = this.auth.usersById().get(chat.partnerId);
+        if (!user) return chat;
+        return {
+            ...chat, name: user.name,
+            avatarUrl: user.avatarUrl, status: user.status
         };
     }
 

@@ -110,21 +110,35 @@ export class ThreadPanel implements AfterViewInit, OnInit, OnChanges, OnDestroy 
     /** Returns channels for the mention picker. */
     protected get mentionChannels() { return createMentionChannels(this.chatModel.channels()); }
 
-    /** Returns thread replies prepared for display. */
+    /** Returns thread replies with current sender profiles. */
     protected get replies(): ThreadMessage[] {
         const currentUserId = this.authService.currentUser()?.uid;
-        return this.repliesService.replies().map((reply) => mapThreadReply(reply, currentUserId));
+        const users = this.authService.usersById();
+        return this.repliesService.replies().map(
+            (reply) => mapThreadReply(reply, currentUserId, users)
+        );
     }
 
-    /** Returns parent message reactions prepared for display. */
+    /** Returns parent reactions with current participant names. */
     protected get parentReactions(): ThreadReaction[] {
-        const currentUserId = this.authService.currentUser()?.uid;
-        return mapThreadReactions(this.liveParentMessage.reactions ?? [], currentUserId);
+        return mapThreadReactions(
+            this.liveParentMessage.reactions ?? [],
+            this.authService.currentUser()?.uid,
+            this.authService.usersById()
+        );
     }
 
-    /** Returns the current live version of the thread parent message. */
+    /** Returns the live parent message with its current sender profile. */
     protected get liveParentMessage(): ChatMessage {
-        return this.chatMessages.messages().find((message) => message.id === this.parentMessage.id) ?? this.parentMessage;
+        const message = this.chatMessages.messages().find(
+            (item) => item.id === this.parentMessage.id
+        ) ?? this.parentMessage;
+        const sender = this.authService.usersById().get(message.senderId);
+        return {
+            ...message,
+            senderName: sender?.name ?? message.senderName,
+            senderImageUrl: sender?.avatarUrl ?? message.senderImageUrl
+        };
     }
 
     /** Checks whether the parent message belongs to the current user. */

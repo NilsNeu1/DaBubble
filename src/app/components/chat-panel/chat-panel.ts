@@ -59,7 +59,7 @@ export class ChatPanel implements OnInit, OnDestroy, OnChanges {
 
   private readonly messageMenu = new ChatMessageMenu();
   private readonly messageEdit = new ChatMessageEdit(this.chatMessages);
-  private readonly messageReactions = new ChatMessageReactions(this.chatMessages);
+  private readonly messageReactions = new ChatMessageReactions(this.chatMessages, this.auth);
   private readonly messageEmojiPicker = new ChatMessageEmojiPicker(() => this.showMentionPicker.set(false));
   private readonly messageInputEditor = new ChatMessageInput(this.renderer, () => this.messageInput.nativeElement);
   private readonly typedMentions = new ChatMessageMentions(

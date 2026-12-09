@@ -1,12 +1,16 @@
 import { signal } from '@angular/core';
 import { ChatMessage, Reaction, ReactionUser } from '../../../core/models/message.model';
 import { ChatMessagesService } from '../../../core/services/chat-messages';
+import { Auth } from '../../../core/services/auth';
 
 export class ChatMessageReactions {
     readonly visibleLimit = signal(window.innerWidth <= 1024 ? 7 : 20);
     readonly expandedMessageIds = signal<ReadonlySet<string>>(new Set());
 
-    constructor(private readonly chatMessages: ChatMessagesService) { }
+    constructor(
+        private readonly chatMessages: ChatMessagesService,
+        private readonly auth: Auth
+    ) { }
 
     /** Updates the visible reaction limit after a viewport resize. */
     updateVisibleLimit(): void {
@@ -37,10 +41,12 @@ export class ChatMessageReactions {
         return reaction.reactedBy?.some((user) => user.uid === userId) ?? false;
     }
 
-    /** Returns the names of users who added a reaction. */
+    /** Returns the current names of users who added a reaction. */
     tooltip(reaction: Reaction, userId: string | undefined): string {
+        const users = this.auth.usersById();
         return (reaction.reactedBy ?? [])
-            .map((user) => user.uid === userId ? 'Du' : user.name)
+            .map((user) => user.uid === userId
+                ? 'Du' : users.get(user.uid)?.name ?? user.name)
             .join(', ');
     }
 

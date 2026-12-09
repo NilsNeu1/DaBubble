@@ -60,3 +60,95 @@ button {
   outline: none;
   border: none;
 }
+
+@media (min-width: 1241px) {
+  app-messenger:has(> .messenger-page) {
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr) 400px;
+    column-gap: 20px;
+    padding-inline: 20px;
+    align-content: start;
+
+    :is(app-header, .app-header, .app-header__desktop, .messenger-page) {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      column-gap: inherit;
+    }
+
+    .messenger-page {
+      padding: 0;
+    }
+
+    .app-header__desktop {
+      padding-inline: 0;
+    }
+
+    .app-header__desktop>.app-header__logo {
+      grid-column: 1;
+      grid-row: 1;
+      margin-left: 28px;
+      max-width: calc(100% - 28px);
+    }
+
+    .app-header__desktop>.app-header__user-button {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+      margin-right: 28px;
+      min-width: 0;
+      max-width: calc(100% - 28px);
+    }
+
+    .app-header__desktop .app-header__user-name {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+
+    .app-header__desktop .app-header__avatar-wrapper {
+      flex-shrink: 0;
+    }
+
+    .app-header__desktop>.app-header__search--desktop {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: stretch;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+    }
+
+    :is(app-group-details-overlay-component, app-user-profile-dialog, app-profile-dialog) {
+      position: absolute;
+    }
+
+    .messenger-page>.close-workspace-menu {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .messenger-page>.close-workspace-menu.dnone {
+      margin-right: 0;
+    }
+
+    .messenger-page>.chat-container {
+      grid-column: 2 / 3;
+      grid-row: 1;
+    }
+
+    .messenger-page>app-thread-panel {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .messenger-page:not(.messenger-page--thread-open)>.chat-container {
+      grid-column-end: 4;
+    }
+
+    .messenger-page:has(> .close-workspace-menu.dnone)>.chat-container {
+      grid-column-start: 1;
+    }
+  }
+}

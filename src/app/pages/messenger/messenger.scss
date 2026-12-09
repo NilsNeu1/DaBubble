@@ -143,4 +143,22 @@ app-chat-panel {
             max-width: none;
         }
     }
+
+    .close-workspace-menu:not(.dnone) {
+        flex: 0 0 370px;
+        width: 370px;
+    }
+
+    .messenger-page--thread-open {
+        .chat-container {
+            display: none;
+        }
+
+        >app-thread-panel {
+            flex: 1 1 0;
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+        }
+    }
 }

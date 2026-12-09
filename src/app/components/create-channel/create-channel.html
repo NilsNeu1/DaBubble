@@ -51,12 +51,12 @@
         <div class="add-user-dropdown">
             <div class="drop-down-dropdown" [class.dnone]="isChecked !== 'custom'">
                 <div class="input-container-dropdown">
-                    <div *ngFor="let member of members" class="selectUser"><img class="user-icon"
+                    <div *ngFor="let member of liveSelectedMembers" class="selectUser"><img class="user-icon"
                             [src]="member.avatarUrl" alt="User"><span>{{ member.name }}</span><img
                             (click)="removeUserFromChannel(member)" class="close-icon" src="assets/close.png"
                             alt="Remove"></div>
                     <input id="SelctUser" type="text" placeholder="Name eingeben" autocomplete="off"
-                        [(ngModel)]="selectedUser" (ngModelChange)="selectedUser = $event; filterUsers()">
+                        [(ngModel)]="selectedUser">
                 </div>
                 <div class="drop-down-container"
                     [class.dnone]="selectedUser.trim() === '' || dropDownUsers.length === 0">

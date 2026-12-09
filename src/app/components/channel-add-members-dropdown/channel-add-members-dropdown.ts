@@ -28,7 +28,8 @@ interface AddMemberSuggestion {
   styleUrl: './channel-add-members-dropdown.scss',
 })
 export class ChannelAddMembersDropdown {
-  allUsers = inject(Auth).allUsers;
+  private readonly auth = inject(Auth);
+  allUsers = this.auth.allUsers;
   isAddingMembers = false;
 
   /** Receives the active channel name. */
@@ -72,6 +73,11 @@ export class ChannelAddMembersDropdown {
 
   /** Stores the currently selected channel members. */
   protected readonly selectedMembers = signal<AddMemberSuggestion[]>([]);
+
+  /** Returns selected members with their current profiles. */
+  protected readonly liveSelectedMembers = computed(() =>
+    this.selectedMembers().map((member) => this.auth.resolveProfile(member))
+  );
 
   /** Indicates whether at least one member is selected. */
   protected readonly hasSelectedMembers = computed(
@@ -223,11 +229,12 @@ export class ChannelAddMembersDropdown {
 
   /** Converts a selected user to the existing Firestore member format. */
   private toChannelMember(member: AddMemberSuggestion) {
+    const profile = this.auth.resolveProfile(member);
     return {
-      avatarUrl: member.avatarUrl,
-      name: member.name,
+      avatarUrl: profile.avatarUrl,
+      name: profile.name,
       role: 'member',
-      uid: member.uid,
+      uid: profile.uid,
     };
   }
 

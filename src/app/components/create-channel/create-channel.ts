@@ -27,14 +27,14 @@ export class CreateChannel {
   isAddMembersOpen: boolean = false;
   isChecked: string = 'existing';
 
-  currentUser = inject(Auth).currentUser;
-  allUsers = inject(Auth).allUsers;
+  private readonly auth = inject(Auth);
+  currentUser = this.auth.currentUser;
+  allUsers = this.auth.allUsers;
   chatModel = inject(ChatModel);
 
   selectedUser: string = '';
   members: { uid: string; role: string; name: string; avatarUrl: string }[] = [];
   existingMembers: { uid: string; role: string; name: string; avatarUrl: string }[] = [];
-  dropDownUsers: { name: string; avatarUrl: string; uid: string }[] = [];
   topChannelID: string = '';
   topChannelName: string = 'Keine Channels gefunden';
 
@@ -136,7 +136,7 @@ export class CreateChannel {
     return documentReference.id;
   }
 
-    /** Normalizes a channel name for case-insensitive comparison. */
+  /** Normalizes a channel name for case-insensitive comparison. */
   private normalizeChannelName(channelName: string): string {
     return channelName.trim().toLocaleLowerCase('de');
   }
@@ -184,7 +184,7 @@ export class CreateChannel {
    */
   getSelectedMembers() {
     if (this.isChecked === 'existing') {
-      return this.existingMembers;
+      return this.existingMembers.map(member => this.auth.resolveProfile(member));
 
     } if (this.isChecked === 'custom') {
       this.members.push({
@@ -193,7 +193,7 @@ export class CreateChannel {
         name: this.currentUser()?.name || '',
         avatarUrl: this.currentUser()?.avatarUrl || '',
       });
-      return this.members;
+      return this.liveSelectedMembers;
     }
     else {
       return [
@@ -206,13 +206,18 @@ export class CreateChannel {
     }
   }
 
-  /** Filters users by name, excluding the current user and users already selected. */
-  filterUsers() {
-    this.dropDownUsers = this.allUsers().filter(user =>
+  /** Returns matching users from the current user list. */
+  get dropDownUsers() {
+    return this.allUsers().filter(user =>
       user.name.toLowerCase().includes(this.selectedUser.toLowerCase()) &&
       user.uid !== this.currentUser()?.uid &&
-      user.uid !== this.members.find(member => member.uid === user.uid)?.uid
+      !this.members.some(member => member.uid === user.uid)
     );
+  }
+
+  /** Returns selected members with their current profiles. */
+  get liveSelectedMembers() {
+    return this.members.map((member) => this.auth.resolveProfile(member));
   }
 
   /**

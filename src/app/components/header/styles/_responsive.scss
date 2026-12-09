@@ -248,3 +248,52 @@
         }
     }
 }
+
+@media (min-width: 1025px) and (max-width: 1240px) {
+    .app-header__desktop:not(.app-header__desktop--legal) {
+        grid-template-columns: 370px minmax(180px, 1fr) minmax(0, max-content);
+        column-gap: 20px;
+        padding-inline: 20px;
+
+        >.app-header__logo {
+            margin-left: 28px;
+            width: auto;
+            height: auto;
+            max-width: calc(100% - 28px);
+        }
+
+        >.app-header__search--desktop {
+            justify-self: stretch;
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+        }
+
+        >.app-header__user-button {
+            justify-self: end;
+            margin-right: 28px;
+            min-width: 0;
+            max-width: calc(100% - 28px);
+            gap: 10px;
+        }
+
+        .app-header__user-name {
+            font-size: 26px;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: right;
+        }
+
+        .app-header__avatar-wrapper {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+        }
+
+        .app-header__dropdown-icon {
+            width: 12px;
+            height: 7px;
+        }
+    }
+}

@@ -67,7 +67,16 @@ export class ChatHeader {
   protected readonly newMessageSearchTerm = this.newMessage.searchTerm;
   protected readonly selectedNewMessageIndex = this.newMessage.selectedIndex;
   protected readonly isNewMessageSearchFocused = this.newMessage.isFocused;
-  protected readonly selectedNewMessageSuggestion = this.newMessage.selectedSuggestion;
+  protected readonly selectedNewMessageSuggestion = computed(() => {
+    const recipient = this.newMessage.selectedSuggestion();
+    if (!recipient || recipient.type !== 'user') return recipient;
+    const user = this.auth.usersById().get(recipient.id);
+    if (!user) return recipient;
+    return {
+      ...recipient, label: user.name,
+      avatarUrl: user.avatarUrl, email: user.email, status: user.status
+    };
+  });
   protected readonly newMessageSearchSuggestions = this.newMessage.suggestions;
   protected readonly isNewMessageSuggestionListOpen = this.newMessage.isSuggestionListOpen;
   protected newMessagePlaceholder = this.newMessage.getPlaceholder();

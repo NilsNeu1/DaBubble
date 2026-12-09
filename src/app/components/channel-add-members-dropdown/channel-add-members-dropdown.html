@@ -21,7 +21,7 @@
     <div class="channel-add-members-dropdown__search">
         <div class="channel-add-members-dropdown__search-field">
             <div class="channel-add-members-dropdown__search-content">
-                @for (member of selectedMembers(); track member.uid) {
+                @for (member of liveSelectedMembers(); track member.uid) {
                 <span class="channel-add-members-dropdown__selected-member">
                     <img class="channel-add-members-dropdown__selected-avatar" [src]="member.avatarUrl" alt="" />
 

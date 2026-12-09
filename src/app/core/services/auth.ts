@@ -54,6 +54,13 @@ export class Auth {
       )
   );
 
+  /** Resolves the latest name and avatar of a stored user. */
+  resolveProfile<T extends { uid: string; name: string; avatarUrl: string }>(profile: T): T {
+    const user = this.usersById().get(profile.uid);
+    if (!user) return profile;
+    return { ...profile, name: user.name, avatarUrl: user.avatarUrl };
+  }
+
   private unsubscribeCurrentUser?: Unsubscribe;
   private unsubscribeAllUsers?: Unsubscribe;
 

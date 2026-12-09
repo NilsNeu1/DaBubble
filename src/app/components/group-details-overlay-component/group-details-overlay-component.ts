@@ -22,8 +22,9 @@ export class GroupDetailsOverlayComponent implements OnInit {
   isMobile = false;
   channelId = '';
   channelDetails = inject(ChatModel).activeChat;
-  allUsers = inject(Auth).allUsers;
-  currentUser = inject(Auth).currentUser;
+  private readonly auth = inject(Auth);
+  allUsers = this.auth.allUsers;
+  currentUser = this.auth.currentUser;
   editing = false;
   editingField: 'channelName' | 'description' | null = null;
   channelName = '';
@@ -32,9 +33,19 @@ export class GroupDetailsOverlayComponent implements OnInit {
   chatModel = inject(ChatModel);
   addUserOverlay = signal(false);
   members: { uid: string; role: string; name: string; avatarUrl: string }[] = [];
-  dropDownUsers: { name: string; avatarUrl: string; uid: string }[] = [];
   selectedUser = '';
   isAddingMembers = false;
+
+  /** Returns channel members with their current profiles. */
+  get liveChannelMembers() {
+    return (this.channelDetails()?.members ?? [])
+      .map((member) => this.auth.resolveProfile(member));
+  }
+
+  /** Returns selected members with their current profiles. */
+  get liveSelectedMembers() {
+    return this.members.map((member) => this.auth.resolveProfile(member));
+  }
 
   /** Initializes the layout flag from the current window width. */
   ngOnInit(): void {
@@ -157,7 +168,6 @@ export class GroupDetailsOverlayComponent implements OnInit {
   closeAddUserOverlay(): void {
     this.addUserOverlay.set(false);
     this.members = [];
-    this.dropDownUsers = [];
     this.selectedUser = '';
     this.errorInput = null;
     this.isAddingMembers = false;
@@ -173,9 +183,9 @@ export class GroupDetailsOverlayComponent implements OnInit {
     this.members = this.members.filter(selected => selected.uid !== member.uid);
   }
 
-  /** Filters users who are not the current user, a member, or already selected. */
-  filterUsers(): void {
-    this.dropDownUsers = this.allUsers().filter(user =>
+  /** Returns matching users from the current user list. */
+  get dropDownUsers() {
+    return this.allUsers().filter(user =>
       user.name.toLowerCase().includes(this.selectedUser.toLowerCase()) &&
       user.uid !== this.currentUser()?.uid &&
       !this.isAlreadyChannelMember(user.uid) &&
@@ -202,14 +212,15 @@ export class GroupDetailsOverlayComponent implements OnInit {
     this.isAddingMembers = false;
   }
 
-  /** Saves each selected member to the channel sequentially. */
+  /** Saves each selected member with their current profile. */
   private async saveSelectedMembersToChannel(channelId: string): Promise<void> {
     const channelRef = doc(firestore, 'chats', channelId);
-    for (let i = 0; i < this.members.length; i++) {
+    for (const member of this.members) {
+      const profile = this.auth.resolveProfile(member);
       await updateDoc(channelRef, {
         members: arrayUnion({
-          avatarUrl: this.members[i].avatarUrl, name: this.members[i].name,
-          role: 'member', uid: this.members[i].uid,
+          avatarUrl: profile.avatarUrl, name: profile.name,
+          role: 'member', uid: profile.uid,
         })
       });
     }

@@ -31,7 +31,7 @@
             <h3 class="groupHost">{{getCreater(channelDetails()?.createdBy ?? '')}}</h3>
         </div>
         <div class="group-style" [ngClass]="isMobile ? '' : 'dnone'">
-            <div *ngFor="let member of channelDetails()?.members" class="member-container">
+            <div *ngFor="let member of liveChannelMembers" class="member-container">
                 <p class="member-info"><img class="avatar-img" [src]="member.avatarUrl" alt="{{ member.name }}"><img
                         class="status-img" [src]="getUserStatus(member.uid) === 'online'
     ? 'assets/Online.png'
@@ -57,12 +57,12 @@
             <div class="add-user-dropdown">
                 <div class="drop-down-dropdown">
                     <div class="input-container-dropdown">
-                        <div *ngFor="let member of members" class="selectUser"><img class="user-icon"
+                        <div *ngFor="let member of liveSelectedMembers" class="selectUser"><img class="user-icon"
                                 [src]="member.avatarUrl" alt="User"><span>{{ member.name }}</span><img
                                 (click)="removeUserFromChannel(member)" class="close-icon" src="assets/close.png"
                                 alt="Remove"></div>
                         <input id="SelctUser" type="text" placeholder="Name eingeben" autocomplete="off"
-                            [(ngModel)]="selectedUser" (ngModelChange)="selectedUser = $event; filterUsers()">
+                            [(ngModel)]="selectedUser">
                     </div>
                     <div class="drop-down-container"
                         [class.dnone]="selectedUser.trim() === '' || dropDownUsers.length === 0">
